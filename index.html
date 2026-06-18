@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منظومة مركز الخولي لخدمة السيارات</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { font-family: 'Cairo', sans-serif; }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col">
+
+    <div id="login-screen" class="flex-1 flex items-center justify-center p-4">
+        <div class="bg-slate-800 p-8 rounded-2xl shadow-2xl border border-slate-700 w-full max-w-md">
+            <div class="text-center mb-8">
+                <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-blue-600/20 text-blue-500 text-3xl mb-3 border border-blue-500/30">
+                    <i class="fa-solid font-black">K</i>
+                </div>
+                <h1 class="text-2xl font-bold text-white">مركز الخولي لخدمة السيارات</h1>
+                <p class="text-slate-400 text-sm mt-1">منظومة الإدارة والمتابعة السحابية الحية</p>
+            </div>
+            
+            <div id="login-error" class="hidden bg-red-500/20 border border-red-500/50 text-red-400 p-3 rounded-lg text-sm mb-4 text-center">
+                بيانات الدخول غير صحيحة، يرجى المحاولة مرة أخرى.
+            </div>
+
+            <form id="login-form" onsubmit="handleLogin(event)">
+                <div class="mb-5">
+                    <label class="block text-slate-300 text-sm font-semibold mb-2">اسم المستخدم (رقم الكود)</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-500">
+                            <i class="fa-solid fa-user"></i>
+                        </span>
+                        <input type="text" id="username" required class="w-full bg-slate-900 border border-slate-700 rounded-xl py-3 pr-10 pl-3 text-white focus:outline-none focus:border-blue-500 transition-colors" placeholder="أدخل كود المستخدم">
+                    </div>
+                </div>
+
+                <div class="mb-6">
+                    <label class="block text-slate-300 text-sm font-semibold mb-2">كلمة المرور</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-500">
+                            <i class="fa-solid fa-lock"></i>
+                        </span>
+                        <input type="password" id="password" required class="w-full bg-slate-900 border border-slate-700 rounded-xl py-3 pr-10 pl-3 text-white focus:outline-none focus:border-blue-500 transition-colors" placeholder="••••••••">
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-xl transition-colors shadow-lg shadow-blue-600/30">
+                    تسجيل الدخول الآمن
+                </button>
+            </form>
+            
+            <div class="mt-6 pt-4 border-t border-slate-700/50 text-center text-xs text-slate-500">
+                إشراف فني: نقيب مهندس / مصطفى محمود الخولي
+            </div>
+        </div>
+    </div>
+
+    <div id="dashboard" class="hidden flex-1 flex flex-col">
+        <header class="bg-slate-800 border-b border-slate-700 px-4 py-4 sticky top-0 z-50 shadow-md">
+            <div class="max-w-7xl mx-auto flex justify-between items-center">
+                <div class="flex items-center gap-3">
+                    <span class="bg-blue-600 text-white font-bold p-2 rounded-xl text-lg"><i class="fa-solid fa-car-wrench"></i></span>
+                    <div>
+                        <h2 class="font-bold text-white text-lg leading-tight">مركز الـخـولـي</h2>
+                        <span id="user-badge" class="text-xs px-2 py-0.5 rounded bg-blue-500/20 text-blue-400 font-semibold border border-blue-500/30">المالك</span>
+                    </div>
+                </div>
+                <button onclick="logout()" class="text-slate-400 hover:text-red-400 p-2 rounded-lg hover:bg-slate-700/50 transition-all">
+                    <i class="fa-solid fa-arrow-right-from-bracket"></i> خروج
+                </button>
+            </div>
+        </header>
+
+        <main class="flex-1 max-w-7xl w-full mx-auto p-4 space-y-6">
+            
+            <div id="owner-stats" class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-slate-800 p-4 rounded-xl border border-slate-700 shadow-sm">
+                    <div class="text-slate-400 text-xs font-semibold">إجمالي الخزينة الحالية</div>
+                    <div id="stat-treasury" class="text-xl lg:text-2xl font-bold text-emerald-400 mt-1">4,850 ج.م</div>
+                </div>
+                <div class="bg-slate-800 p-4 rounded-xl border border-slate-700 shadow-sm">
+                    <div class="text-slate-400 text-xs font-semibold">السيارات بالساحة</div>
+                    <div id="stat-cars" class="text-xl lg:text-2xl font-bold text-blue-400 mt-1">3 سيارات</div>
+                </div>
+                <div class="bg-slate-800 p-4 rounded-xl border border-slate-700 shadow-sm">
+                    <div class="text-slate-400 text-xs font-semibold">المواد بالمخزن (مخزون)</div>
+                    <div class="text-xl lg:text-2xl font-bold text-amber-400 mt-1">88% (آمن)</div>
+                </div>
+                <div class="bg-slate-800 p-4 rounded-xl border border-slate-700 shadow-sm">
+                    <div class="text-slate-400 text-xs font-semibold">حالة التشغيل السحابي</div>
+                    <div class="text-xl lg:text-2xl font-bold text-indigo-400 mt-1 flex items-center gap-1.5">
+                        <span class="w-2.5 h-2.5 bg-emerald-500 rounded-full animate-pulse"></span> لايف
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                
+                <div class="bg-slate-800 p-5 rounded-xl border border-slate-700 h-fit">
+                    <h3 class="font-bold text-white mb-4 flex items-center gap-2 text-base border-b border-slate-700 pb-2">
+                        <i class="fa-solid fa-file-invoice-dollar text-blue-500"></i> تسجيل حركة دخول سيارة
+                    </h3>
+                    <form onsubmit="addInvoice(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-slate-400 text-xs mb-1.5">نوع السيارة / الطراز</label>
+                            <select id="car-type" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-white text-sm focus:outline-none focus:border-blue-500">
+                                <option value="Jeep M606">Jeep M606 (تكتيكية)</option>
+                                <option value="شاحنة Ural">شاحنة Ural الثقيلة</option>
+                                <option value="شاحنة KamAZ">شاحنة KamAZ</option>
+                                <option value="سيارة ملاكي (خاص)">سيارة ملاكي (خاص)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-slate-400 text-xs mb-1.5">نوع الخدمة الفنية</label>
+                            <select id="service-type" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-white text-sm focus:outline-none focus:border-blue-500">
+                                <option value="غسيل وتطهير شامل">غسيل وتطهير شامل (تجهيز كيماوي)</option>
+                                <option value="صيانة دورية وزيوت">صيانة دورية وفحص زيوت</option>
+                                <option value="عمرة محرك LDT-465">عمرة وضبط محرك LDT-465</option>
+                                <option value="تغيير وضبط إطارات">تغيير وضبط مقاس الإطارات</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-slate-400 text-xs mb-1.5">تكلفة الخدمة (ج.م)</label>
+                            <input type="number" id="service-cost" required class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-white text-sm focus:outline-none focus:border-blue-500" placeholder="مثال: 350">
+                        </div>
+                        <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-4 rounded-lg transition-colors text-sm shadow-md">
+                            <i class="fa-solid fa-plus"></i> إدراج الفاتورة بالخزنة
+                        </button>
+                    </form>
+                </div>
+
+                <div class="bg-slate-800 p-5 rounded-xl border border-slate-700 lg:col-span-2 flex flex-col">
+                    <h3 class="font-bold text-white mb-4 flex items-center justify-between text-base border-b border-slate-700 pb-2">
+                        <span class="flex items-center gap-2"><i class="fa-solid fa-list-check text-blue-500"></i> سجل الحركة اليومية المباشرة بالمركز</span>
+                        <span class="text-xs bg-slate-700 px-2 py-1 rounded text-slate-300">اليوم</span>
+                    </h3>
+                    
+                    <div class="overflow-x-auto flex-1">
+                        <table class="w-full text-right text-sm">
+                            <thead>
+                                <tr class="text-slate-400 border-b border-slate-700/60 text-xs">
+                                    <th class="pb-3 font-semibold">السيارة</th>
+                                    <th class="pb-3 font-semibold">نوع الخدمة والمهمة</th>
+                                    <th class="pb-3 font-semibold">القيمة المالية</th>
+                                    <th class="pb-3 font-semibold">الحالة الميكانيكية</th>
+                                </tr>
+                            </thead>
+                            <tbody id="invoice-rows" class="divide-y divide-slate-700/40">
+                                <tr>
+                                    <td class="py-3 font-medium text-white">Jeep M606</td>
+                                    <td class="py-3 text-slate-300 text-xs">عمرة وضبط محرك LDT-465</td>
+                                    <td class="py-3 text-emerald-400 font-bold cost-cell">3,500 ج.م</td>
+                                    <td class="py-3"><span class="px-2 py-0.5 rounded-full text-[11px] bg-amber-500/10 text-amber-400 border border-amber-500/20">قيد العمل</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="py-3 font-medium text-white">شاحنة Ural</td>
+                                    <td class="py-3 text-slate-300 text-xs">غسيل وتطهير شامل</td>
+                                    <td class="py-3 text-emerald-400 font-bold cost-cell">600 ج.م</td>
+                                    <td class="py-3"><span class="px-2 py-0.5 rounded-full text-[11px] bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">جاهز للتسليم</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="py-3 font-medium text-white">شاحنة KamAZ</td>
+                                    <td class="py-3 text-slate-300 text-xs">تغيير وضبط مقاس الإطارات</td>
+                                    <td class="py-3 text-emerald-400 font-bold cost-cell">750 ج.م</td>
+                                    <td class="py-3"><span class="px-2 py-0.5 rounded-full text-[11px] bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">تم الصرف</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <script>
+        let currentRole = 'owner'; // 'owner' or 'manager'
+        let currentTreasury = 4850;
+        let carCount = 3;
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const user = document.getElementById('username').value.trim();
+            const pass = document.getElementById('password').value.trim();
+            const errorDiv = document.getElementById('login-error');
+
+            if (user === '010' && pass === '111') {
+                // المالك كامل الصلاحيات
+                currentRole = 'owner';
+                showDashboard();
+            } else if (user === '011' && pass === '222') {
+                // المدير (مقيد الخزنة والأرباح)
+                currentRole = 'manager';
+                showDashboard();
+            } else {
+                errorDiv.classList.remove('hidden');
+            }
+        }
+
+        function showDashboard() {
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('dashboard').classList.remove('hidden');
+            
+            const badge = document.getElementById('user-badge');
+            const ownerStats = document.getElementById('owner-stats');
+            const costCells = document.querySelectorAll('.cost-cell');
+
+            if (currentRole === 'owner') {
+                badge.innerText = 'المالك (كابتن مهندس مصطفى)';
+                badge.className = 'text-xs px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-semibold border border-emerald-500/30';
+                ownerStats.classList.remove('invisible', 'h-0', 'overflow-hidden');
+                ownerStats.style.display = 'grid';
+                costCells.forEach(cell => cell.classList.remove('blur-sm'));
+            } else {
+                badge.innerText = 'المدير التشغيلي (الساحة)';
+                badge.className = 'text-xs px-2 py-0.5 rounded bg-blue-500/20 text-blue-400 font-semibold border border-blue-500/30';
+                // حجب وحذف الخزنة والبيانات المالية الحساسة عن المدير
+                ownerStats.style.display = 'none';
+                costCells.forEach(cell => cell.classList.add('blur-sm'));
+            }
+        }
+
+        function addInvoice(e) {
+            e.preventDefault();
+            const carType = document.getElementById('car-type').value;
+            const serviceType = document.getElementById('service-type').value;
+            const cost = parseInt(document.getElementById('service-cost').value);
+
+            if (!cost) return;
+
+            // تحديث الحسابات السحابية المؤقتة
+            currentTreasury += cost;
+            carCount += 1;
+            
+            document.getElementById('stat-treasury').innerText = currentTreasury.toLocaleString() + ' ج.م';
+            document.getElementById('stat-cars').innerText = carCount + ' سيارات';
+
+            // إضافة السطر الجديد في السجل الميداني
+            const tbody = document.getElementById('invoice-rows');
+            const tr = document.createElement('tr');
+            
+            // تطبيق قناع الحجب المالي فوراً لو كان المدخل مدير
+            const blurClass = currentRole === 'manager' ? 'blur-sm' : '';
+
+            tr.innerHTML = `
+                <td class="py-3 font-medium text-white">${carType}</td>
+                <td class="py-3 text-slate-300 text-xs">${serviceType}</td>
+                <td class="py-3 text-emerald-400 font-bold cost-cell ${blurClass}">${cost.toLocaleString()} ج.م</td>
+                <td class="py-3"><span class="px-2 py-0.5 rounded-full text-[11px] bg-blue-500/10 text-blue-400 border border-blue-500/20">مضافة حديثاً</span></td>
+            `;
+            
+            tbody.insertBefore(tr, tbody.firstChild);
+            document.getElementById('service-cost').value = '';
+        }
+
+        function logout() {
+            document.getElementById('dashboard').classList.add('hidden');
+            document.getElementById('login-screen').classList.remove('hidden');
+            document.getElementById('login-form').reset();
+            document.getElementById('login-error').classList.add('hidden');
+        }
+    </script>
+</body>
+</html>
